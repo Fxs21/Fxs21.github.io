@@ -1,0 +1,1189 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Shuang">
+  <meta name="keywords" content="Shuang">
+  
+    <meta name="description" content="LVGL 模拟器; 核心机制; 对象; 移植">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LVGL">
+<meta property="og:url" content="http://example.com/2025/06/07/Embedded/LVGL/index.html">
+<meta property="og:site_name" content="Shuang blog">
+<meta property="og:description" content="LVGL 模拟器; 核心机制; 对象; 移植">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://example.com/img/LVGL.png">
+<meta property="article:published_time" content="2025-06-07T04:00:00.000Z">
+<meta property="article:modified_time" content="2025-06-07T04:00:00.000Z">
+<meta property="article:author" content="Shuang">
+<meta property="article:tag" content="嵌入式">
+<meta property="article:tag" content="LVGL">
+<meta property="article:tag" content="GUI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="http://example.com/img/LVGL.png">
+  
+  
+  
+  <title>LVGL - Shuang blog</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/math.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"example.com","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":false,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>windsand</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/train.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="LVGL"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2025-06-07 12:00" pubdate>
+          2025年6月7日 中午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">LVGL</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <h1>LVGL</h1>
+<h2 id="0-开发环境">0 开发环境</h2>
+<ol>
+<li>
+<p><a target="_blank" rel="noopener" href="https://docs.lvgl.io/master/integration/pc/windows.html">Windows 环境运行模拟器</a></p>
+<ul>
+<li>
+<p>获取 <a target="_blank" rel="noopener" href="https://github.com/lvgl/lv_port_pc_vscode">源码</a></p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs shell">git clone git@github.com:lvgl/lv_port_pc_vscode.git<br>cd lv_port_pc_vscode<br>git submodule update --init --recursive<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>安装 <a target="_blank" rel="noopener" href="https://github.com/libsdl-org/SDL/releases">SDL2</a>.并添加环境变量</p>
+</li>
+<li>
+<p>安装 <a target="_blank" rel="noopener" href="https://cmake.org/download/">CMake</a></p>
+</li>
+<li>
+<p>安装 <code>CMake Tools</code> 插件构建项目并运行</p>
+</li>
+</ul>
+</li>
+<li>
+<p><a target="_blank" rel="noopener" href="https://lvgl.io/docs/open/integration/pc/linux">Linux 环境运行模拟器</a> 与 Windows 的区别主要在于 SDL2 的安装</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs shell">sudo apt install libsdl2-dev -y<br>sdl2-config --libs   # 应输出 -lSDL2<br>sdl2-config --cflags # 应输出 -I/usr/include/SDL2 ...<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>运行 demo</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">int</span> argc, <span class="hljs-type">char</span> **argv)</span><br>&#123;<br>    (<span class="hljs-type">void</span>)argc; <span class="hljs-comment">/*Unused*/</span><br>    (<span class="hljs-type">void</span>)argv; <span class="hljs-comment">/*Unused*/</span><br><br>    <span class="hljs-comment">/*Initialize LVGL*/</span><br>    lv_init();<br><br>    <span class="hljs-comment">/*Initialize the HAL (display, input devices, tick) for LVGL*/</span><br>    sdl_hal_init(<span class="hljs-number">320</span>, <span class="hljs-number">480</span>);<br><br>    <span class="hljs-comment">/* Run the default demo */</span><br>    LV_LOG_USER(<span class="hljs-string">&quot;hello, lvgl&quot;</span>);<br>    lv_demo_widgets();<br><br>    <span class="hljs-keyword">while</span>(<span class="hljs-number">1</span>) &#123;<br>        <span class="hljs-comment">/* Periodically call the lv_timer_handler.</span><br><span class="hljs-comment">         * It could be done in a timer interrupt or an OS task too.*/</span><br>        <span class="hljs-type">uint32_t</span> sleep_time_ms = lv_timer_handler();<br>        <span class="hljs-keyword">if</span> (sleep_time_ms == LV_NO_TIMER_READY)<br>	        sleep_time_ms = LV_DEF_REFR_PERIOD;<br><br>        usleep(sleep_time_ms * <span class="hljs-number">1000</span>);<br>    &#125;<br>    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+<ul>
+<li><strong><code>lv_init()</code>: 初始化 LVGL 的核心系统(内存管理, 内部数据结构等)</strong></li>
+<li><code>sdl_hal_init()</code>: 配置 LVGL 与硬件的交互接口(display, input devices, tick)</li>
+<li><code>LV_LOG_USER</code>: LVGL 的日志宏,输出到控制台(需在 <code>lv_conf.h</code> 中启用 <code>LV_USE_LOG</code>)</li>
+<li><strong><code>lv_timer_handler()</code></strong>
+<ul>
+<li>处理定时器: 执行所有注册的 LVGL 定时器</li>
+<li>屏幕刷新: 更新脏区域(dirty areas)并触发屏幕刷新</li>
+<li>输入设备处理: 读取输入设备(如触摸屏, 键盘)事件</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<h2 id="1-核心机制">1 核心机制</h2>
+<h3 id="1-1-配置选项">1.1 配置选项</h3>
+<ol>
+<li>
+<p><strong><code>lv_conf.h</code>: LVGL 的核心配置文件</strong></p>
+<ul>
+<li>用于自定义库的功能, 性能, 内存占用</li>
+<li>允许开发者根据项目需求裁剪 LVGL 的功能, 从而优化资源使用</li>
+</ul>
+</li>
+<li>
+<p><code>lvgl/lv_conf_template.h</code>: LVGL 源码中提供了一个模板文件</p>
+<ul>
+<li>
+<p>使用时需复制并重命名为 <code>lv_conf.h</code>,通常存放于与 <code>lvgl</code> 库同级的目录</p>
+</li>
+<li>
+<p>启用方式: 在 <code>lv_conf.h</code> 开头取消注释以下宏(将 0 改为 1 即可)</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">if</span> 0 <span class="hljs-comment">/*Set it to &quot;1&quot; to enable content*/</span></span><br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+</li>
+<li>
+<p>关键参数</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* Color depth: 1 (1 bit per pixel), 8 (RGB332), 16 (RGB565), 32 (ARGB8888) */</span><br><span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_COLOR_DEPTH 32</span><br><br><span class="hljs-comment">/* Default display refresh period. LVGL will redraw changed areas with this period time */</span><br><span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_DISP_DEF_REFR_PERIOD 16  <span class="hljs-comment">/*[ms] 1000 / 16 = 62.5fps */</span></span><br><br><span class="hljs-comment">/*Input device read period in milliseconds*/</span><br><span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_INDEV_DEF_READ_PERIOD 16  <span class="hljs-comment">/*[ms] 1000 / 16 = 62.5fps */</span></span><br><br><span class="hljs-comment">/* Size of the memory available for `lv_mem_alloc()` in bytes (&gt;= 2kB) */</span><br><span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_MEM_SIZE (128 * 1024U)  <span class="hljs-comment">/* [bytes] */</span></span><br></code></pre></td></tr></table></figure>
+<ul>
+<li><strong><code>LV_COLOR_DEPTH</code> 需要与显示屏控制器支持的格式一致</strong></li>
+<li><code>LV_INDEV_DEF_READ_PERIOD</code> 应 ≤ <code>LV_DISP_DEF_REFR_PERIOD</code>.确保输入事件能被及时处理</li>
+<li><code>LV_MEM_SIZE</code> 不支持动态扩展内存池大小,必须在初始化时固定(因为是静态数组)</li>
+</ul>
+</li>
+</ol>
+<h3 id="1-2-日志模块">1.2 日志模块</h3>
+<ol>
+<li>
+<p>日志级别</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* Enable the log module */</span><br><span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_USE_LOG 1                   <span class="hljs-comment">// 1: 启用, 0: 禁用</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_LOG_LEVEL LV_LOG_LEVEL_WARN <span class="hljs-comment">// 包含 warn, error, user</span></span><br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>输出方式</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_LOG_PRINTF 1  <span class="hljs-comment">// 使用标准 printf 输出</span></span><br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>使用方式</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c">LV_LOG_TRACE(<span class="hljs-string">&quot;Button %p clicked&quot;</span>, btn);    <span class="hljs-comment">// 跟踪详细流程</span><br>LV_LOG_INFO(<span class="hljs-string">&quot;Loading screen %d&quot;</span>, id);      <span class="hljs-comment">// 关键信息</span><br>LV_LOG_WARN(<span class="hljs-string">&quot;Low memory: %d bytes&quot;</span>, <span class="hljs-built_in">free</span>); <span class="hljs-comment">// 警告</span><br>LV_LOG_ERROR(<span class="hljs-string">&quot;Failed to alloc buffer!&quot;</span>);   <span class="hljs-comment">// 错误</span><br>LV_LOG_USER(<span class="hljs-string">&quot;Custom message&quot;</span>);             <span class="hljs-comment">// 用户自定义</span><br></code></pre></td></tr></table></figure>
+</li>
+</ol>
+<h3 id="1-3-文件系统">1.3 文件系统</h3>
+<ol>
+<li>
+<p><strong>文件系统: 在 LVGL 中启用 标准 C 文件系统 API(如 fopen / fread) 的支持</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_USE_FS_STDIO 1  <span class="hljs-comment">// 1: 启用, 0: 禁用</span></span><br></code></pre></td></tr></table></figure>
+<ul>
+<li>作用: 开启基于 <code>stdio.h</code>(如 <code>fopen, fread</code>)的文件系统驱动</li>
+<li>依赖: 需确保目标平台支持标准 C 文件操作(嵌入式系统可能需要实现这些函数)</li>
+</ul>
+</li>
+<li>
+<p><strong>驱动器字母映射</strong>(将逻辑驱动器号(如 <code>'A'</code>)映射到物理文件系统路径)</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_FS_STDIO_LETTER <span class="hljs-string">&#x27;A&#x27;</span></span><br>lv_image_set_src(img, <span class="hljs-string">&quot;A:/images/logo.png&quot;</span>);  <span class="hljs-comment">// 示例: 对应实际路径 &quot;/images/logo.png&quot;</span><br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p><strong>工作路径</strong>: 指定文件系统的根目录路径.LVGL 会将所有文件路径附加到该路径后</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_FS_STDIO_PATH <span class="hljs-string">&quot;&quot;</span>       <span class="hljs-comment">// 空字符串表示使用当前工作目录</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_FS_STDIO_PATH <span class="hljs-string">&quot;/data&quot;</span>  <span class="hljs-comment">// 示例: 实际路径为 &quot;/data/images/logo.png&quot;</span></span><br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p><strong>缓存大小</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_FS_STDIO_CACHE_SIZE 0  <span class="hljs-comment">// 0: 禁用缓存. &gt; 0: 启用缓存</span></span><br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>完整示例</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_USE_FS_STDIO 1</span><br><span class="hljs-meta">#<span class="hljs-keyword">if</span> LV_USE_FS_STDIO</span><br>    <span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_FS_STDIO_LETTER <span class="hljs-string">&#x27;A&#x27;</span>       <span class="hljs-comment">// 通过 &quot;A:&quot; 访问文件</span></span><br>    <span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_FS_STDIO_PATH <span class="hljs-string">&quot;/sd&quot;</span>       <span class="hljs-comment">// 根目录为 SD 卡挂载点</span></span><br>    <span class="hljs-meta">#<span class="hljs-keyword">define</span> LV_FS_STDIO_CACHE_SIZE 1024  <span class="hljs-comment">// 1KB 缓存</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">endif</span></span><br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>使用示例</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">lv_obj_t</span> * img = lv_image_create(lv_screen_active());<br>lv_image_set_src(img, <span class="hljs-string">&quot;A:/assets/bg.jpg&quot;</span>);  <span class="hljs-comment">// 实际路径: /sd/assets/bg.jpg</span><br><br><span class="hljs-type">lv_font_t</span> * font = lv_font_load(<span class="hljs-string">&quot;A:/fonts/montserrat_16.bin&quot;</span>);<br><br><span class="hljs-type">lv_fs_file_t</span> file;<br><span class="hljs-type">lv_fs_res_t</span> res = lv_fs_open(&amp;file, <span class="hljs-string">&quot;A:/config.json&quot;</span>, LV_FS_MODE_RD);<br></code></pre></td></tr></table></figure>
+<ul>
+<li>若标准 <code>stdio</code> 不满足需求(如 ROM 文件系统),可参考 <code>lv_fs_stdio.c</code> 实现自定义驱动</li>
+</ul>
+</li>
+</ol>
+<h2 id="2-对象">2 对象</h2>
+<h3 id="2-1-基类">2.1 基类</h3>
+<ol>
+<li>
+<p><strong>LVGL 中,<code>lv_obj_t</code> 是所有控件的基类</strong></p>
+<ul>
+<li>是构建用户界面的最基本元素</li>
+<li>所有控件(如按钮, 标签, 滑块等)都继承自 <code>lv_obj_t</code></li>
+</ul>
+</li>
+<li>
+<p><strong>创建对象</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">lv_obj_t</span> *screen = lv_screen_active();       <span class="hljs-comment">// 获取当前屏幕.是没有父对象的特殊 lv_obj_t</span><br><span class="hljs-type">lv_obj_t</span> *obj = lv_obj_create(screen); <span class="hljs-comment">// 在获取的屏幕上创建一个对象</span><br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>删除对象</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">lv_obj_delete(obj);<br></code></pre></td></tr></table></figure>
+<ul>
+<li>删除对象本身及其所有子对象(递归删除整个子树)</li>
+<li>自动解除与父对象, 组, 动画等的关联</li>
+<li>释放对象占用的内存资源(如果使用 LVGL 的动态内存分配)</li>
+<li>触发相关事件(如 <code>LV_EVENT_DELETE</code>)</li>
+</ul>
+</li>
+<li>
+<p>父子关系</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 设置父对象 */</span><br>lv_obj_set_parent(obj, new_parent);<br><br><span class="hljs-comment">/* 获取子对象 */</span><br><span class="hljs-type">lv_obj_t</span> *child = lv_obj_get_child(parent, index);<br><br><span class="hljs-comment">/* 遍历所有子对象 */</span><br><span class="hljs-type">lv_obj_t</span> *child;<br>LV_ITERATE_CHILDREN(child, parent) &#123;<br>    <span class="hljs-comment">// 处理每个子对象</span><br>&#125;<br></code></pre></td></tr></table></figure>
+<ul>
+<li>父对象通常是容器对象.如 <code>lv_obj_t</code> 或屏幕 <code>lv_screen_active()</code></li>
+<li><strong>视觉层级: 子对象永远显示在父对象之上</strong></li>
+<li>坐标系统: 子对象的坐标是相对于父对象的,移动父对象时所有子对象会同步移动,无需逐个调整</li>
+<li>继承属性: 子对象默认继承父对象的部分属性(如坐标相对父对象偏移, 是否可见, 是否启用等)</li>
+<li>事件传递机制: 开启 <code>LV_OBJ_FLAG_EVENT_BUBBLE</code> 后,事件可从子对象继续传递给父对象,方便实现复杂交互</li>
+<li>管理生命周期: 删除父对象时会自动递归删除所有子对象</li>
+</ul>
+</li>
+</ol>
+<h3 id="2-2-事件">2.2 事件</h3>
+<ol>
+<li>
+<p>事件类型</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left"><strong>事件类型</strong></th>
+<th style="text-align:left"><strong>触发场景</strong></th>
+<th style="text-align:left"><strong>常见事件码</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">输入事件</td>
+<td style="text-align:left">用户触摸, 按键, 编码器操作</td>
+<td style="text-align:left"><code>LV_EVENT_PRESSED, LV_EVENT_CLICKED</code></td>
+</tr>
+<tr>
+<td style="text-align:left">绘图事件</td>
+<td style="text-align:left">对象需要刷新显示时</td>
+<td style="text-align:left"><code>LV_EVENT_REFRESH, LV_EVENT_DRAW_MAIN</code></td>
+</tr>
+<tr>
+<td style="text-align:left">控件特定事件</td>
+<td style="text-align:left">特定控件独有的行为(如滑块值改变)</td>
+<td style="text-align:left"><code>LV_EVENT_VALUE_CHANGED</code> (滑块)</td>
+</tr>
+<tr>
+<td style="text-align:left">系统事件</td>
+<td style="text-align:left">对象生命周期变化(创建, 删除, 动画完成)</td>
+<td style="text-align:left"><code>LV_EVENT_DELETE, LV_EVENT_READY</code></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>事件回调: 通过 <code>lv_obj_add_event_cb()</code> 为对象绑定事件处理函数</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">event_handler</span><span class="hljs-params">(<span class="hljs-type">lv_event_t</span> * e)</span> &#123;<br>    <span class="hljs-type">lv_obj_t</span> *obj = lv_event_get_target(e);       <span class="hljs-comment">// 获取触发事件的对象</span><br>    <span class="hljs-type">lv_event_code_t</span> code = lv_event_get_code(e);  <span class="hljs-comment">// 获取事件类型</span><br>    <span class="hljs-type">int</span> *data = (<span class="hljs-type">int</span> *)lv_event_get_user_data(e); <span class="hljs-comment">// 获取用户数据</span><br><br>    <span class="hljs-comment">/* 根据事件类型,进行相应处理 */</span><br>    <span class="hljs-keyword">switch</span>(code) &#123;<br>    <span class="hljs-keyword">case</span> LV_EVENT_CLICKED:<br>        LV_LOG_USER(<span class="hljs-string">&quot;Button clicked!&quot;</span>);<br>        <span class="hljs-keyword">break</span>;<br>    <span class="hljs-keyword">case</span> LV_EVENT_VALUE_CHANGED:<br>        LV_LOG_USER(<span class="hljs-string">&quot;Value changed!&quot;</span>);<br>        <span class="hljs-keyword">break</span>;<br>    <span class="hljs-keyword">default</span>:<br>        <span class="hljs-keyword">break</span>;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>监听事件: 以按钮的点击事件为例(可以监听多个事件)</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> my_data = <span class="hljs-number">42</span>;  <span class="hljs-comment">// 用户数据,可以有多种类型</span><br><span class="hljs-type">lv_obj_t</span> * btn = lv_button_create(lv_screen_active());<br>lv_obj_add_event_cb(btn, event_handler, LV_EVENT_CLICKED, &amp;my_data);<br>lv_obj_add_event_cb(btn, event_handler, LV_EVENT_PRESSED, &amp;my_data);<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>手动触发: 以<code>值改变</code>事件为例</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">lv_event_send(obj, LV_EVENT_VALUE_CHANGED, <span class="hljs-string">&quot;Custom data&quot;</span>);<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>事件传递</p>
+<ul>
+<li><strong>冒泡传递(Bubbling): 给对象添加 <code>LV_OBJ_FLAG_EVENT_BUBBLE</code> 后,事件会继续传递给父对象</strong></li>
+<li><strong>原始目标对象</strong>: 若启用了事件冒泡,可通过 <code>lv_event_get_original_target(e)</code> 获取最初触发事件的对象</li>
+</ul>
+</li>
+</ol>
+<h3 id="2-3-屏幕">2.3 屏幕</h3>
+<ol>
+<li>
+<p><strong>屏幕是 <code>lv_obj_t</code>, 只是没有父对象(<code>lv_obj_create(NULL)</code> 或 <code>lv_screen_active()</code>)</strong></p>
+<ul>
+<li>一个屏幕是一个独立的显示上下文, 承载该页面的全部控件</li>
+<li>多屏幕切换是界面导航的核心机制 (主界面 → 设置页 → 弹窗)</li>
+</ul>
+</li>
+<li>
+<p><strong>创建屏幕</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 方法1: 创建一个独立屏幕(父对象为 NULL) */</span><br><span class="hljs-type">lv_obj_t</span> *screen2 = lv_obj_create(<span class="hljs-literal">NULL</span>);<br><br><span class="hljs-comment">/* 方法2: 获取当前活跃屏幕(系统自动创建的默认屏) */</span><br><span class="hljs-type">lv_obj_t</span> *current = lv_screen_active();<br></code></pre></td></tr></table></figure>
+<ul>
+<li><code>lv_obj_create(NULL)</code> 创建的是独立屏幕, 不会显示直到调用 <code>lv_screen_load()</code></li>
+<li><code>lv_screen_active()</code> 获取系统当前正在显示的屏幕</li>
+</ul>
+</li>
+<li>
+<p><strong>切换屏幕</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">lv_screen_load(screen2);<br></code></pre></td></tr></table></figure>
+<ul>
+<li>加载指定屏幕, 替换当前显示</li>
+<li>旧屏幕不会被删除, 可以再次 <code>lv_screen_load()</code> 切回来</li>
+<li>切换时触发事件: 旧屏幕 <code>LV_EVENT_SCREEN_UNLOADED</code>, 新屏幕 <code>LV_EVENT_SCREEN_LOADED</code></li>
+</ul>
+</li>
+<li>
+<p><strong>常用操作</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 获取系统顶层(在所有屏幕之上, 适合放弹窗/提示) */</span><br><span class="hljs-type">lv_obj_t</span> *top = lv_layer_top();<br><br><span class="hljs-comment">/* 获取底层(默认在屏幕下方, 适合做背景) */</span><br><span class="hljs-type">lv_obj_t</span> *bottom = lv_layer_bottom();<br><br><span class="hljs-comment">/* 删除屏幕(含所有子控件) */</span><br>lv_obj_delete(screen2);<br></code></pre></td></tr></table></figure>
+<ul>
+<li><code>lv_layer_top()</code> / <code>lv_layer_bottom()</code> 是系统层, 独立于屏幕, 弹窗/提示一般放在 top 层</li>
+<li>删除屏幕时递归删除其所有子控件, 注意不要引用已释放的对象</li>
+</ul>
+</li>
+</ol>
+<h3 id="2-4-标志">2.4 标志</h3>
+<ol>
+<li>
+<p><strong>标志 (<code>lv_obj_flag_t</code>) 控制对象的行为和外观, 是最常用的属性机制</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left"><strong>标志</strong></th>
+<th style="text-align:left"><strong>作用</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_HIDDEN</code></td>
+<td style="text-align:left">隐藏对象(不占空间, 不响应事件)</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_CLICKABLE</code></td>
+<td style="text-align:left">使对象可点击(响应输入事件)</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_CLICK_FOCUSABLE</code></td>
+<td style="text-align:left">点击时自动获取焦点</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_CHECKABLE</code></td>
+<td style="text-align:left">切换选中/未选中状态</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_SCROLLABLE</code></td>
+<td style="text-align:left">可滚动(内容超出时自动出现滚动条)</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_SCROLL_ELASTIC</code></td>
+<td style="text-align:left">滚动时允许弹性超出边界</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_SCROLL_MOMENTUM</code></td>
+<td style="text-align:left">滚动惯性(手指滑动后继续)</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_SCROLL_ONE</code></td>
+<td style="text-align:left">一次只滚动一个子对象</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_SCROLL_CHAIN_HOR</code></td>
+<td style="text-align:left">水平方向滚动链(传递给父对象)</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_SCROLL_CHAIN_VER</code></td>
+<td style="text-align:left">垂直方向滚动链</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_EVENT_BUBBLE</code></td>
+<td style="text-align:left">事件冒泡(传递给父对象)</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_GESTURE_BUBBLE</code></td>
+<td style="text-align:left">手势冒泡</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_ADV_HITTEST</code></td>
+<td style="text-align:left">高级命中测试(支持透明区域穿透)</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_IGNORE_LAYOUT</code></td>
+<td style="text-align:left">布局时忽略此对象</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_FLOATING</code></td>
+<td style="text-align:left">浮动对象(不受父对象滚动影响)</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_OBJ_FLAG_SNAPPABLE</code></td>
+<td style="text-align:left">滚动时吸附到该对象位置</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>操作标志</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 添加标志 */</span><br>lv_obj_add_flag(btn, LV_OBJ_FLAG_CLICKABLE);<br><br><span class="hljs-comment">/* 移除标志 */</span><br>lv_obj_clear_flag(label, LV_OBJ_FLAG_HIDDEN);<br><br><span class="hljs-comment">/* 检查标志 */</span><br><span class="hljs-keyword">if</span> (lv_obj_has_flag(obj, LV_OBJ_FLAG_CHECKABLE)) &#123; ... &#125;<br><br><span class="hljs-comment">/* 切换标志 */</span><br><span class="hljs-keyword">if</span> (lv_obj_has_flag(obj, LV_OBJ_FLAG_CHECKABLE))<br>    lv_obj_clear_flag(obj, LV_OBJ_FLAG_CHECKABLE);<br><span class="hljs-keyword">else</span><br>    lv_obj_add_flag(obj, LV_OBJ_FLAG_CHECKABLE);<br></code></pre></td></tr></table></figure>
+<ul>
+<li>标志可以叠加: <code>lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE)</code></li>
+<li>常见审核问题: 按钮忘了加 <code>LV_OBJ_FLAG_CLICKABLE</code>, 导致点击无响应</li>
+</ul>
+</li>
+<li>
+<p><strong>状态 (<code>lv_state_t</code>) 是系统自动维护的, 不能手动设置, 但影响样式</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left"><strong>状态</strong></th>
+<th style="text-align:left"><strong>触发条件</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>LV_STATE_DEFAULT</code></td>
+<td style="text-align:left">正常状态</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_STATE_CHECKED</code></td>
+<td style="text-align:left">对象被选中(CHECKABLE)</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_STATE_FOCUSED</code></td>
+<td style="text-align:left">对象获得焦点</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_STATE_FOCUS_KEY</code></td>
+<td style="text-align:left">键盘聚焦</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_STATE_EDITED</code></td>
+<td style="text-align:left">正在编辑(输入框)</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_STATE_PRESSED</code></td>
+<td style="text-align:left">被按下</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_STATE_SCROLLED</code></td>
+<td style="text-align:left">正在滚动</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>LV_STATE_DISABLED</code></td>
+<td style="text-align:left">被禁用</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>标志和状态的关系: 标志控制&quot;能否进入某状态&quot;, 状态反映&quot;当前处于什么状态&quot;</li>
+<li>例如: 未设置 <code>LV_OBJ_FLAG_CLICKABLE</code> → 永远不会进入 <code>LV_STATE_PRESSED</code></li>
+</ul>
+</li>
+</ol>
+<h3 id="2-5-定时器">2.5 定时器</h3>
+<ol>
+<li>
+<p><strong><code>lv_timer</code> 是 LVGL 的软件定时器, 在 <code>lv_timer_handler()</code> 中调度执行, 适合周期性任务</strong></p>
+<ul>
+<li>不是硬件定时器, 精度受 <code>lv_timer_handler()</code> 调用频率限制</li>
+<li>常见用途: 轮询传感器, 更新时钟显示, 延时操作, 动画驱动</li>
+</ul>
+</li>
+<li>
+<p><strong>创建定时器</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 每隔 1000ms 执行一次回调 */</span><br><span class="hljs-type">lv_timer_t</span> *timer = lv_timer_create(my_timer_cb, <span class="hljs-number">1000</span>, user_data);<br><br><span class="hljs-comment">/* 只执行一次 (period = 0 或回调中删除自己) */</span><br><span class="hljs-type">lv_timer_t</span> *once = lv_timer_create(my_cb, <span class="hljs-number">500</span>, <span class="hljs-literal">NULL</span>);<br>lv_timer_set_repeat_count(once, <span class="hljs-number">1</span>);<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p><strong>定时器回调</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">my_timer_cb</span><span class="hljs-params">(<span class="hljs-type">lv_timer_t</span> *timer)</span> &#123;<br>    <span class="hljs-type">int</span> *data = lv_timer_get_user_data(timer);<br>    lv_label_set_text_fmt(label, <span class="hljs-string">&quot;uptime: %d s&quot;</span>, (*data)++);<br>&#125;<br></code></pre></td></tr></table></figure>
+<ul>
+<li>回调在 <code>lv_timer_handler()</code> 上下文中执行, 不应阻塞</li>
+<li>回调中可安全操作 LVGL 对象 (与中断回调不同)</li>
+</ul>
+</li>
+<li>
+<p><strong>管理定时器</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 暂停/恢复 */</span><br>lv_timer_pause(timer);<br>lv_timer_resume(timer);<br><br><span class="hljs-comment">/* 修改周期 */</span><br>lv_timer_set_period(timer, <span class="hljs-number">500</span>);<br><br><span class="hljs-comment">/* 删除 */</span><br>lv_timer_delete(timer);  <span class="hljs-comment">// 回调中可安全调用删除自己</span><br></code></pre></td></tr></table></figure>
+<ul>
+<li>删除定时器后不要再引用 <code>lv_timer_t</code> 指针</li>
+<li>常见审核问题: 忘记在屏幕退出时删除定时器, 导致访问已释放的对象</li>
+</ul>
+</li>
+</ol>
+<h2 id="3-移植">3 移植</h2>
+<h3 id="3-1-框架">3.1 框架</h3>
+<ol>
+<li>
+<p>在 <code>./components</code> 拉取代码</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs shell">git clone --recursive https://github.com/lvgl/lvgl.git<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>切换版本</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs shell">cd lvgl<br>git tag # 查看版本<br>git checkout v9.4.0 # 切换到指定版本<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>参考文档内容进行集成</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;lvgl/lvgl.h&quot;</span> <span class="hljs-comment">/*定义 LV_LVGL_H_INCLUDE_SIMPLE 可直接使用 &quot;lvgl.h&quot;*/</span></span><br><br><span class="hljs-meta">#<span class="hljs-keyword">define</span> TFT_HOR_RES 320</span><br><span class="hljs-meta">#<span class="hljs-keyword">define</span> TFT_VER_RES 240</span><br><br><span class="hljs-type">static</span> <span class="hljs-type">uint32_t</span> <span class="hljs-title function_">my_tick_cb</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span><br>&#123;<br>    <span class="hljs-keyword">return</span> my_get_millisec();<br>&#125;<br><br><span class="hljs-type">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">my_flush_cb</span><span class="hljs-params">(<span class="hljs-type">lv_display_t</span> *disp, <span class="hljs-type">const</span> <span class="hljs-type">lv_area_t</span> *area, <span class="hljs-type">uint8_t</span> *px_map)</span><br>&#123;<br>    <span class="hljs-comment">/*将 px_map 写入帧缓冲或显示控制器对应区域*/</span><br>    lcd_display(area-&gt;x1, area-&gt;y1, area-&gt;x2 + <span class="hljs-number">1</span>, area-&gt;y2 + <span class="hljs-number">1</span>, px_map);<br>    lv_display_flush_ready(disp);<br>&#125;<br><br><span class="hljs-type">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">my_touch_read_cb</span><span class="hljs-params">(<span class="hljs-type">lv_indev_t</span> *indev, <span class="hljs-type">lv_indev_data_t</span> *data)</span><br>&#123;<br>    <span class="hljs-keyword">if</span>(my_touch_is_pressed()) &#123;<br>        data-&gt;point.x = touchpad_x;<br>        data-&gt;point.y = touchpad_y;<br>        data-&gt;state = LV_INDEV_STATE_PRESSED;<br>    &#125; <span class="hljs-keyword">else</span> &#123;<br>        data-&gt;state = LV_INDEV_STATE_RELEASED;<br>    &#125;<br>&#125;<br><br><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span><br>&#123;<br>    my_hardware_init();<br><br>    <span class="hljs-comment">/* 初始化 LVGL */</span><br>    lv_init();<br><br>    <span class="hljs-comment">/* 设置毫秒级时钟回调,用于 LVGL 计时 */</span><br>    lv_tick_set_cb(my_tick_cb);<br><br>    <span class="hljs-comment">/* 创建显示对象,用于添加屏幕和控件 */</span><br>    <span class="hljs-type">lv_display_t</span> *display = lv_display_create(TFT_HOR_RES, TFT_VER_RES);<br><br>    <span class="hljs-comment">/* 添加渲染缓冲,这里假设使用 16 位 RGB565 格式 */</span><br>    <span class="hljs-type">static</span> <span class="hljs-type">uint8_t</span> buf[TFT_HOR_RES * TFT_VER_RES / <span class="hljs-number">10</span> * <span class="hljs-number">2</span>];<br>    lv_display_set_buffers(display, buf, <span class="hljs-literal">NULL</span>, <span class="hljs-keyword">sizeof</span>(buf), LV_DISPLAY_RENDER_MODE_PARTIAL);<br><br>    <span class="hljs-comment">/* 设置刷新回调,将缓冲内容写入显示设备 */</span><br>    lv_display_set_flush_cb(display, my_flush_cb);<br><br>    <span class="hljs-comment">/* 创建输入设备用于触摸处理 */</span><br>    <span class="hljs-type">lv_indev_t</span> *indev = lv_indev_create();<br>    lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);<br>    lv_indev_set_read_cb(indev, my_touch_read_cb);<br><br>    <span class="hljs-comment">/* 循环执行 LVGL 任务 */</span><br>    <span class="hljs-keyword">while</span>(<span class="hljs-number">1</span>) &#123;<br>        lv_timer_handler();<br>        my_sleep_ms(<span class="hljs-number">5</span>);<br>    &#125;<br><br>    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+</li>
+</ol>
+<h3 id="3-2-ESP32">3.2 ESP32</h3>
+<ol>
+<li>
+<p>获取 <code>tick</code></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">uint32_t</span> <span class="hljs-title function_">my_tick_cb</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span>&#123; <span class="hljs-keyword">return</span> (<span class="hljs-type">uint32_t</span>)(esp_timer_get_time() / <span class="hljs-number">1000</span>); &#125;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>刷新 <code>fb</code></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">my_flush_cb</span><span class="hljs-params">(<span class="hljs-type">lv_display_t</span> *disp, <span class="hljs-type">const</span> <span class="hljs-type">lv_area_t</span> *area, <span class="hljs-type">uint8_t</span> *px_map)</span> &#123;<br>    esp_lcd_panel_draw_bitmap(panel_handle, area-&gt;x1, area-&gt;y1, area-&gt;x2 + <span class="hljs-number">1</span>, area-&gt;y2 + <span class="hljs-number">1</span>, px_map);<br>    lv_display_flush_ready(disp);<br>&#125;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>读取 <code>touch</code></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">void</span> IRAM_ATTR <span class="hljs-title function_">my_touch_read_cb</span><span class="hljs-params">(<span class="hljs-type">lv_indev_t</span> *indev, <span class="hljs-type">lv_indev_data_t</span> *data)</span> &#123;<br>    <span class="hljs-type">esp_lcd_touch_point_data_t</span> pdata;<br>    <span class="hljs-type">uint8_t</span> point_cnt;<br>    esp_lcd_touch_read_data(touch_handle);<br>    esp_lcd_touch_get_data(touch_handle, &amp;pdata, &amp;point_cnt, <span class="hljs-number">1</span>);<br><br>    <span class="hljs-keyword">if</span>(point_cnt &gt; <span class="hljs-number">0</span>) &#123;<br>       data-&gt;point.x = pdata.x;<br>       data-&gt;point.y = pdata.y;<br>       data-&gt;state = LV_INDEV_STATE_PRESSED;<br>   &#125; <span class="hljs-keyword">else</span> &#123;<br>       data-&gt;state = LV_INDEV_STATE_RELEASED;<br>   &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>申请内存</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">size_t</span> buf_size = LCD_WIDTH * LCD_HEIGHT * <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">lv_color16_t</span>);<br><span class="hljs-type">lv_color16_t</span> *buf = (<span class="hljs-type">lv_color16_t</span> *)heap_caps_malloc(buf_size, MALLOC_CAP_SPIRAM);<br></code></pre></td></tr></table></figure>
+</li>
+</ol>
+<h2 id="4-X-Track">4 X-Track</h2>
+<h3 id="4-1-Account">4.1 Account</h3>
+<ol>
+<li>
+<p>Account: X-Track 架构中的<strong>命名通讯端点</strong>.每个模块都有一个自己的 Account,相当于&quot;邮局里的一个邮箱&quot;</p>
+<ul>
+<li>有名字(ID), 有收件箱(双缓冲), 有订阅列表</li>
+<li>别人可以往这投递, 也可以定期取走, 也可以等我广播</li>
+</ul>
+</li>
+<li>
+<p>基本结构</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">account_t</span> <span class="hljs-title">account_t</span>;</span><br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">account_t</span> &#123;</span><br>    <span class="hljs-type">const</span> <span class="hljs-type">char</span> *id;             <span class="hljs-comment">// 名字, 用于 data_center_find 查找</span><br>    <span class="hljs-type">data_center_t</span> *data_center; <span class="hljs-comment">// 所属 DataCenter 指针</span><br>    <span class="hljs-type">void</span> *user_data;            <span class="hljs-comment">// 用户自定义数据</span><br> <br>    <span class="hljs-type">vector_t</span> publishers;        <span class="hljs-comment">// 我订阅了谁</span><br>    <span class="hljs-type">vector_t</span> subscribers;       <span class="hljs-comment">// 谁关注了我</span><br><br>    <span class="hljs-class"><span class="hljs-keyword">struct</span> &#123;</span>                <span class="hljs-comment">// 内部实现细节(开放但不建议直接碰)</span><br>        <span class="hljs-type">dbl_buf_t</span> dbl_buf;      <span class="hljs-comment">// 双缓冲(size=0 表示未分配)</span><br>        <span class="hljs-type">lv_timer_t</span> *timer;      <span class="hljs-comment">// lv_timer 句柄(NULL = 未创建)</span><br>        <span class="hljs-type">account_cb_t</span> callback;  <span class="hljs-comment">// 事件回调(NULL = 忽略所有事件)</span><br>    &#125; priv;<br>&#125;;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>事件模型</p>
+<ul>
+<li>
+<p>所有交互通过<strong>事件回调</strong>统一处理,用事件码区分类型</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">enum</span> &#123;</span><br>    ACCOUNT_EVENT_NONE,          <span class="hljs-comment">// 无事件</span><br>    ACCOUNT_EVENT_PUB_PUBLISH,   <span class="hljs-comment">// 发布者广播数据(Commit -&gt; Publish 时触发)</span><br>    ACCOUNT_EVENT_SUB_PULL,      <span class="hljs-comment">// 订阅者主动拉取数据(Pull 时触发)</span><br>    ACCOUNT_EVENT_NOTIFY,        <span class="hljs-comment">// 一对一通知(Notify 时触发)</span><br>    ACCOUNT_EVENT_TIMER          <span class="hljs-comment">// 定时器到期</span><br>&#125; <span class="hljs-type">account_event_t</span>;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>回调签名</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-title function_">account_err_t</span> <span class="hljs-params">(*<span class="hljs-type">account_cb_t</span>)</span><span class="hljs-params">(<span class="hljs-type">account_t</span> *account, <span class="hljs-type">account_event_param_t</span> *param)</span>;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>事件参数结构</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> &#123;</span><br>    <span class="hljs-type">account_event_t</span> event;   <span class="hljs-comment">// 事件类型码</span><br>    <span class="hljs-type">account_t</span> *tran;         <span class="hljs-comment">// 发送方</span><br>    <span class="hljs-type">account_t</span> *recv;         <span class="hljs-comment">// 接收方</span><br>    <span class="hljs-type">void</span> *data;              <span class="hljs-comment">// 数据指针</span><br>    <span class="hljs-type">uint32_t</span> size;           <span class="hljs-comment">// 数据大小</span><br>&#125; <span class="hljs-type">account_event_param_t</span>;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>错误码统一用 <code>account_err_t</code></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">enum</span> &#123;</span><br>    ACCOUNT_OK              = <span class="hljs-number">0</span>,   <span class="hljs-comment">// 成功</span><br>    ACCOUNT_FAIL            = <span class="hljs-number">-1</span>,  <span class="hljs-comment">// 通用错误</span><br>    ACCOUNT_ERR_SIZE        = <span class="hljs-number">-2</span>,  <span class="hljs-comment">// 数据大小不匹配</span><br>    ACCOUNT_ERR_UNSUPPORTED = <span class="hljs-number">-3</span>,  <span class="hljs-comment">// 不支持的事件类型</span><br>    ACCOUNT_ERR_NO_CALLBACK = <span class="hljs-number">-4</span>,  <span class="hljs-comment">// 目标没有注册回调</span><br>    ACCOUNT_ERR_NO_CACHE    = <span class="hljs-number">-5</span>,  <span class="hljs-comment">// 没有分配缓冲区</span><br>    ACCOUNT_ERR_NO_DATA     = <span class="hljs-number">-6</span>,  <span class="hljs-comment">// 尚未 Commit 数据</span><br>    ACCOUNT_ERR_NOT_FOUND   = <span class="hljs-number">-7</span>,  <span class="hljs-comment">// 名字未注册</span><br>    ACCOUNT_ERR_PARAM       = <span class="hljs-number">-8</span>,  <span class="hljs-comment">// 参数错误</span><br>&#125; <span class="hljs-type">account_err_t</span>;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+</li>
+<li>
+<p>API</p>
+<ul>
+<li>
+<p>生命周期</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 设置名字 id, 绑定 DataCenter, 通过 data_center_add_account() 自注册到 DC 的 pool</span><br><span class="hljs-comment"> * 不需要发布的 Account 不用分配缓冲区, 不需要绑状态的对象不用传 user_data */</span><br><span class="hljs-type">account_t</span> *<span class="hljs-title function_">account_create</span><span class="hljs-params">(<span class="hljs-type">data_center_t</span> *data_center, <span class="hljs-type">const</span> <span class="hljs-type">char</span> *id,</span><br><span class="hljs-params">                          <span class="hljs-type">uint32_t</span> buf_size, <span class="hljs-type">void</span> *user_data)</span>;<br><br><span class="hljs-comment">/* 释放缓冲区, 删除定时器, 断开所有订阅连接, 从 DC pool 移除, free 自身 */</span><br><span class="hljs-type">void</span> <span class="hljs-title function_">account_destroy</span><span class="hljs-params">(<span class="hljs-type">account_t</span> *account)</span>;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>订阅管理</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 通过名字查找发布者.把自己加到对方的 subscribers, 对方加到自己的 publishers */</span><br><span class="hljs-type">account_t</span> *<span class="hljs-title function_">account_subscribe</span><span class="hljs-params">(<span class="hljs-type">account_t</span> *self, <span class="hljs-type">const</span> <span class="hljs-type">char</span> *pub_id)</span>;<br><br><span class="hljs-comment">/* 订阅是双向的.你在对方 subscribers 里,对方在你 publishers 里.取消订阅时双向移除 */</span><br><span class="hljs-type">account_err_t</span> <span class="hljs-title function_">account_unsubscribe</span><span class="hljs-params">(<span class="hljs-type">account_t</span> *self, <span class="hljs-type">const</span> <span class="hljs-type">char</span> *pub_id)</span>;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>数据生产</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 把数据写入双缓冲,不触发任何事件 */</span><br><span class="hljs-type">account_err_t</span> <span class="hljs-title function_">account_commit</span><span class="hljs-params">(<span class="hljs-type">account_t</span> *self, <span class="hljs-type">const</span> <span class="hljs-type">void</span> *data, <span class="hljs-type">uint32_t</span> size)</span>;<br><br><span class="hljs-comment">/* 从双缓冲读出数据,遍历自己的 subscribers, 给每个发 ACCOUNT_EVENT_PUB_PUBLISH */</span><br><span class="hljs-type">account_err_t</span> <span class="hljs-title function_">account_publish</span><span class="hljs-params">(<span class="hljs-type">account_t</span> *self)</span>;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>数据消费</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 订阅者主动拉取 -&gt; 给发布者发 ACCOUNT_EVENT_SUB_PULL,发布者回调把最新数据填进去 */</span><br><span class="hljs-type">account_err_t</span> <span class="hljs-title function_">account_pull</span><span class="hljs-params">(<span class="hljs-type">account_t</span> *self, <span class="hljs-type">const</span> <span class="hljs-type">char</span> *pub_id,</span><br><span class="hljs-params">                           <span class="hljs-type">void</span> *data, <span class="hljs-type">uint32_t</span> size)</span>;<br><br><span class="hljs-comment">/* 一对一直接发消息 -&gt; 走 ACCOUNT_EVENT_NOTIFY, 不走缓冲(要求调用者已订阅目标) */</span><br><span class="hljs-type">account_err_t</span> <span class="hljs-title function_">account_notify</span><span class="hljs-params">(<span class="hljs-type">account_t</span> *self, <span class="hljs-type">const</span> <span class="hljs-type">char</span> *target_id,</span><br><span class="hljs-params">                             <span class="hljs-type">const</span> <span class="hljs-type">void</span> *data, <span class="hljs-type">uint32_t</span> size)</span>;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>配置</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 定时器创建在首次非零 period_ms 调用时惰性创建,创建后处于暂停状态,需调用 enable 启动 */</span><br><span class="hljs-type">void</span> <span class="hljs-title function_">account_set_callback</span><span class="hljs-params">(<span class="hljs-type">account_t</span> *account, <span class="hljs-type">account_cb_t</span> cb)</span>;<br><span class="hljs-type">void</span> <span class="hljs-title function_">account_set_timer_period</span><span class="hljs-params">(<span class="hljs-type">account_t</span> *account, <span class="hljs-type">uint32_t</span> period_ms)</span>;<br><span class="hljs-type">void</span> <span class="hljs-title function_">account_set_timer_enable</span><span class="hljs-params">(<span class="hljs-type">account_t</span> *account, <span class="hljs-type">int</span> enable)</span>;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="4-2-DataCenter">4.2 DataCenter</h3>
+<ol>
+<li>
+<p>DataCenter: Account 的注册中心,提供查找和消息路由</p>
+<ul>
+<li>核心职责: 维护注册表(<code>pool</code>), 提供按 id 查找, 管理 main account 的自动订阅</li>
+<li>系统启动时创建全局 DataCenter, 各模块通过 <code>account_create()</code> 注册自己的 Account</li>
+</ul>
+</li>
+<li>
+<p><strong>数据结构</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">data_center_t</span> &#123;</span><br>    <span class="hljs-type">vector_t</span> pool;          <span class="hljs-comment">// 存注册的 accounts(不含 main)</span><br>    <span class="hljs-type">account_t</span> main_account; <span class="hljs-comment">// 嵌入式 main account</span><br>&#125; <span class="hljs-type">data_center_t</span>;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p><strong>API</strong></p>
+<ul>
+<li>
+<p>生命周期</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 创建 DataCenter,同时创建嵌入式 main account(id=&quot;main&quot;) */</span><br><span class="hljs-type">data_center_t</span> *<span class="hljs-title function_">data_center_create</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span>;<br><br><span class="hljs-comment">/* 销毁: 遍历 pool 销毁所有 account -&gt; free pool items -&gt; free main 的 vector -&gt;</span><br><span class="hljs-comment"> * free 自身.指针不可再用 */</span><br><span class="hljs-type">void</span> <span class="hljs-title function_">data_center_destroy</span><span class="hljs-params">(<span class="hljs-type">data_center_t</span> *data_center)</span>;<br></code></pre></td></tr></table></figure>
+</li>
+<li>
+<p>注册与查找</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 按 id 查找: 先检查 main,再线性搜索 pool.找不到返回 NULL */</span><br><span class="hljs-type">account_t</span> *<span class="hljs-title function_">data_center_find_account</span><span class="hljs-params">(<span class="hljs-type">data_center_t</span> *data_center, <span class="hljs-type">const</span> <span class="hljs-type">char</span> *id)</span>;<br><br><span class="hljs-comment">/* 注册: 参数校验 -&gt; 去重 -&gt; vector_push 入 pool -&gt; main 自动订阅新 account */</span><br><span class="hljs-type">account_err_t</span> <span class="hljs-title function_">data_center_add_account</span><span class="hljs-params">(<span class="hljs-type">data_center_t</span> *data_center, <span class="hljs-type">account_t</span> *account)</span>;<br><br><span class="hljs-comment">/* 从 pool 移除(不释放 account 本身,不拆订阅链接,仅从向量删除) */</span><br><span class="hljs-type">void</span> <span class="hljs-title function_">data_center_remove_account</span><span class="hljs-params">(<span class="hljs-type">data_center_t</span> *data_center, <span class="hljs-type">account_t</span> *account)</span>;<br></code></pre></td></tr></table></figure>
+</li>
+</ul>
+</li>
+<li>
+<p>数据流示例: GPS 模块向地图页面推送位置</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">// 初始化阶段</span><br><span class="hljs-type">data_center_t</span> *data_center = data_center_create();<br><span class="hljs-type">account_t</span> *gps = account_create(data_center, <span class="hljs-string">&quot;GPS&quot;</span>, <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">gps_data_t</span>), <span class="hljs-literal">NULL</span>);  <span class="hljs-comment">// 申请缓冲区</span><br><span class="hljs-type">account_t</span> *<span class="hljs-built_in">map</span> = account_create(data_center, <span class="hljs-string">&quot;Map&quot;</span>, <span class="hljs-number">0</span>, <span class="hljs-literal">NULL</span>);                   <span class="hljs-comment">// 只需消费</span><br>account_subscribe(<span class="hljs-built_in">map</span>, <span class="hljs-string">&quot;GPS&quot;</span>);                      <span class="hljs-comment">// Map 订阅 GPS</span><br>account_set_callback(<span class="hljs-built_in">map</span>, on_map_event);            <span class="hljs-comment">// 注册回调</span><br><br><span class="hljs-comment">// 运行时 — GPS 中断里写数据</span><br><span class="hljs-type">void</span> <span class="hljs-title function_">gps_isr_handler</span><span class="hljs-params">(<span class="hljs-type">gps_data_t</span> *data)</span> &#123;<br>    account_commit(gps, data, <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">gps_data_t</span>));  <span class="hljs-comment">// 写入双缓冲</span><br>&#125;<br><br><span class="hljs-comment">// 主循环 — 触发发布</span><br>account_publish(gps);                               <span class="hljs-comment">// 广播给 Map</span><br><br><span class="hljs-comment">// Map 收到 ACCOUNT_EVENT_PUB_PUBLISH, 回调里更新 UI</span><br><span class="hljs-type">static</span> <span class="hljs-type">account_err_t</span> <span class="hljs-title function_">on_map_event</span><span class="hljs-params">(<span class="hljs-type">account_t</span> *account, <span class="hljs-type">account_event_param_t</span> *param)</span> &#123;<br>    <span class="hljs-keyword">if</span> (param-&gt;event == ACCOUNT_EVENT_PUB_PUBLISH) &#123;<br>        <span class="hljs-type">gps_data_t</span> *data = (<span class="hljs-type">gps_data_t</span> *)param-&gt;data;<br>        update_map(data);<br>    &#125;<br>    <span class="hljs-keyword">return</span> ACCOUNT_OK;<br>&#125;<br></code></pre></td></tr></table></figure>
+</li>
+</ol>
+<h3 id="4-3-PageManager">4.3 PageManager</h3>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E5%B5%8C%E5%85%A5%E5%BC%8F/" class="category-chain-item">嵌入式</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/%E5%B5%8C%E5%85%A5%E5%BC%8F/" class="print-no-link">#嵌入式</a>
+      
+        <a href="/tags/LVGL/" class="print-no-link">#LVGL</a>
+      
+        <a href="/tags/GUI/" class="print-no-link">#GUI</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>LVGL</div>
+      <div>http://example.com/2025/06/07/Embedded/LVGL/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Shuang</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2025年6月7日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2025/09/10/Computer/Python/" title="Python">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">Python</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2024/04/01/Embedded/STM32/" title="STM32">
+                        <span class="hidden-mobile">STM32</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
